@@ -1,0 +1,44 @@
+// 家族传承平台 - 后端自动部署流水线
+// 放在 Family-Service 仓库根目录，Jenkins 任务类型：流水线（Pipeline script from SCM）
+pipeline {
+    agent any
+
+    environment {
+        // 服务器上的部署根目录（docker-compose.yml 所在位置）
+        DEPLOY_DIR = '/opt/family'
+    }
+
+    stages {
+        stage('同步代码到部署目录') {
+            steps {
+                // 把仓库内容同步到 /opt/family/backend（排除本地开发产物）
+                // --delete 保证删除的文件在服务器上也删掉；Dockerfile/settings.xml 随仓库一起同步
+                sh '''
+                    rsync -a --delete \
+                        --exclude=".git/" \
+                        --exclude=".idea/" \
+                        --exclude="target/" \
+                        --exclude="*.iml" \
+                        "$WORKSPACE/" "$DEPLOY_DIR/backend/"
+                '''
+            }
+        }
+
+        stage('构建镜像并重启后端') {
+            steps {
+                // 多阶段 Dockerfile：maven 依赖有层缓存，pom.xml 不变时秒级完成编译层
+                // docker compose 会智能重建：代码变了才重建容器，数据库等其他服务不受影响
+                sh 'cd "$DEPLOY_DIR" && docker compose up -d --build backend'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ 后端发布完成，接口已生效'
+        }
+        failure {
+            echo '❌ 后端发布失败，旧服务未受影响，请查看上方日志定位错误'
+        }
+    }
+}

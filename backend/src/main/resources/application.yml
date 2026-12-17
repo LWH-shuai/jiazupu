@@ -1,0 +1,102 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  tomcat:
+    # 4 核服务器调优：业务为 IO 密集型（COS/DB/SSE），100 工作线程足够支撑，
+    # 比默认 200 省约一半线程内存栈；同机部署 MySQL 时避免资源争抢
+    threads:
+      max: 100
+      min-spare: 10
+    max-connections: 4096
+    accept-count: 128
+
+spring:
+  application:
+    name: family-heritage
+  profiles:
+    active: dev
+  datasource:
+    hikari:
+      # 4 核服务器：连接池按“核数×2”口径 10 已足够，加大多余且拖累同机 MySQL；
+      # 空闲连接收窄到 5 降低常驻内存与 MySQL 连接占用
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 10000
+      max-lifetime: 1800000
+  servlet:
+    multipart:
+      max-file-size: 1024MB
+      max-request-size: 1100MB
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  flyway:
+    # 已禁用：dev 库结构通过手工 SQL 维护（历史 Flyway 状态曾卡死迁移链）。
+    # 生产环境如需启用，先确认 flyway_schema_history 状态
+    enabled: false
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 5
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      # 逻辑删除（仅 person 等带 deleted 字段的实体生效）
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+app:
+  jwt:
+    # 生产环境务必通过环境变量覆盖（>=32 字节）
+    secret: family-heritage-dev-secret-key-change-in-production-2026
+    expire-hours: 168
+  # 本地开发无 Redis 时用内存降级实现；服务器环境置 true 走 Redis
+  redis-enabled: false
+  storage:
+    # 统一使用腾讯云 COS；如需本地调试可设 STORAGE_TYPE=local
+    type: ${STORAGE_TYPE:cos}
+    local:
+      dir: ${STORAGE_LOCAL_DIR:./uploads}
+    cos:
+      # 优先环境变量，缺省时复用 tencent.cos.* 配置（见 application-dev/prod.yml）
+      secret-id: ${COS_SECRET_ID:${tencent.cos.secret-id:}}
+      secret-key: ${COS_SECRET_KEY:${tencent.cos.secret-key:}}
+      region: ${COS_REGION:${tencent.cos.region:ap-guangzhou}}
+      bucket: ${COS_BUCKET:${tencent.cos.bucket:}}
+
+# AI 能力（人物小传 / 家族问答走 LLM；博物馆音频转写走 ASR）
+ai:
+  llm:
+    # 默认阿里 DashScope 千问 qwen-flash（免费额度，OpenAI 兼容协议）
+    # 可切智谱：base-url 改 https://open.bigmodel.cn/api/paas/v4，model 改 glm-4-flash
+    base-url: ${AI_LLM_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    model: ${AI_LLM_MODEL:qwen-flash}
+    api-key: ${AI_LLM_API_KEY:}
+    timeout-seconds: 90
+    daily-limit-per-user: 20
+  asr:
+    # 腾讯云录音文件识别（每月免费 10 小时），密钥与 COS 同账号
+    enabled: ${AI_ASR_ENABLED:true}
+    secret-id: ${COS_SECRET_ID:${tencent.cos.secret-id:}}
+    secret-key: ${COS_SECRET_KEY:${tencent.cos.secret-key:}}
+    region: ${AI_ASR_REGION:${COS_REGION:${tencent.cos.region:ap-guangzhou}}}
+    engine-type: 16k_zh
+    daily-limit-per-user: 5

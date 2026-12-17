@@ -1,0 +1,470 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+/* ==================== 古籍风设计令牌 ==================== */
+:root {
+  /* 深棕墨色 */
+  --ink-deep: #1f1408;
+  --ink-nav: #2b1d10;
+  --ink-soft: #3a2a18;
+  --banner-grad: linear-gradient(120deg, #241708 0%, #4a3014 55%, #8a5a24 100%);
+
+  /* 宣纸 / 象牙 */
+  --paper: #f6efdd;
+  --card: #fdf9ee;
+
+  /* 鎏金 */
+  --gold-500: #b8894a;
+  --gold-400: #d4a95e;
+  --gold-300: #ecd39e;
+  --gold-border: #d9c191;
+  --gold-grad: linear-gradient(135deg, #ecd39e, #d2a45a);
+
+  /* 文字 */
+  --text-title: #3a2a18;
+  --text-body: #6d5c47;
+  --text-muted: #a2907a;
+
+  /* 形态 */
+  --shadow-card: 0 8px 24px rgba(90, 60, 20, 0.08);
+  --shadow-card-hover: 0 12px 32px rgba(90, 60, 20, 0.14);
+  --radius-card: 14px;
+
+  /* 字体：标题书法栈 / 正文黑体栈 */
+  --font-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif SC', 'SimSun', serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+
+  /* ===== Element Plus 主题覆盖 ===== */
+  --el-color-primary: #b8894a;
+  --el-color-primary-light-3: #d4a95e;
+  --el-color-primary-light-5: #ecd39e;
+  --el-color-primary-light-7: #f3e5c6;
+  --el-color-primary-light-8: #f8f0dd;
+  --el-color-primary-light-9: #faf5e8;
+  --el-color-primary-dark-2: #8a5a24;
+  --el-border-radius-base: 8px;
+  --el-text-color-primary: #3a2a18;
+  --el-text-color-regular: #6d5c47;
+  --el-text-color-secondary: #a2907a;
+  --el-border-color: #e2d5bc;
+  --el-border-color-light: #e8dcc4;
+  --el-border-color-lighter: #efe6d2;
+  --el-fill-color: #f3e9d2;
+  --el-fill-color-light: #f6efdd;
+  --el-fill-color-lighter: #faf5e8;
+  --el-bg-color: #fdf9ee;
+  --el-bg-color-page: #f6efdd;
+  --el-font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  --el-box-shadow-light: 0 8px 24px rgba(90, 60, 20, 0.1);
+  --el-box-shadow: 0 12px 32px rgba(90, 60, 20, 0.14);
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-body);
+  background-color: var(--paper);
+  /* 宣纸质感：SVG 噪点纤维纹 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 标题统一书法字 */
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-kai);
+  color: var(--text-title);
+}
+
+/* 内容区最大宽度（PC 居中，手机全宽） */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ==================== 共享古籍样式类 ==================== */
+
+/* 深棕 banner 页头：云纹暗纹 + 金色光晕 */
+.antique-banner {
+  position: relative;
+  background: var(--banner-grad);
+  overflow: hidden;
+}
+.antique-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* 祥云暗纹 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cg fill='none' stroke='%23d4a95e' stroke-opacity='0.08' stroke-width='1.5'%3E%3Cpath d='M30 90 q22 -34 56 -22 q12 -28 46 -20 q32 8 26 36 q24 4 20 30'/%3E%3Ccircle cx='220' cy='70' r='30'/%3E%3Ccircle cx='220' cy='70' r='15'/%3E%3Cpath d='M160 220 q34 -24 68 0 q22 -32 56 -10'/%3E%3Cpath d='M40 200 q18 -26 46 -14'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 280px 280px;
+  pointer-events: none;
+}
+.antique-banner::after {
+  content: '';
+  position: absolute;
+  right: -80px;
+  bottom: -140px;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(212, 169, 94, 0.28), transparent 65%);
+  pointer-events: none;
+}
+.antique-banner > * {
+  position: relative;
+  z-index: 1;
+}
+.antique-banner .banner-title {
+  font-family: var(--font-kai);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #f0dfb8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.antique-banner .banner-sub {
+  color: #d8c49a;
+  letter-spacing: 2px;
+}
+
+/* 区块标题：两侧渐变装饰线 */
+.antique-section-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-kai);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--text-title);
+}
+.antique-section-title::before,
+.antique-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-border));
+}
+.antique-section-title::after {
+  background: linear-gradient(90deg, var(--gold-border), transparent);
+}
+/* 左对齐变体：左侧短装饰线 */
+.antique-section-title--left::before {
+  flex: none;
+  width: 48px;
+}
+.antique-section-title--left::after {
+  background: none;
+}
+
+/* 古籍卡片：象牙白 + 金色细边 + 柔影 */
+.antique-card {
+  background: var(--card);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.antique-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+/* 双线古典相框变体 */
+.antique-card--frame {
+  position: relative;
+}
+.antique-card--frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184, 137, 74, 0.35);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.antique-card--frame::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 2.5H11Q2.5 2.5 2.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 2.5H11Q19.5 2.5 19.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 19.5H11Q2.5 19.5 2.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 bottom 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 19.5H11Q19.5 19.5 19.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 bottom 0 / 22px 22px;
+  background-repeat: no-repeat;
+}
+
+/* div 卡片相框工具类：立体底色 + 内衬细线 + 弧形包角（配合页面自身的金边圆角使用） */
+.antique-frame {
+  position: relative;
+  background: linear-gradient(165deg, #fffdf7 0%, var(--card) 45%, #f7efdb 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(90, 60, 20, 0.06),
+    0 10px 24px rgba(90, 60, 20, 0.12),
+    0 24px 48px rgba(90, 60, 20, 0.18);
+}
+.antique-frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184, 137, 74, 0.28);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.antique-frame::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 2.5H11Q2.5 2.5 2.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 2.5H11Q19.5 2.5 19.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 19.5H11Q2.5 19.5 2.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 bottom 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 19.5H11Q19.5 19.5 19.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 bottom 0 / 22px 22px;
+  background-repeat: no-repeat;
+}
+
+/* 书法字工具类 */
+.font-kai {
+  font-family: var(--font-kai);
+}
+
+/* ==================== Element Plus 组件级覆盖 ==================== */
+
+/* 主按钮：金渐变胶囊 */
+.el-button--primary {
+  background: var(--gold-grad);
+  border: 1px solid transparent;
+  color: #3a2a18;
+  font-weight: 600;
+}
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background: linear-gradient(135deg, #f3ddab, #dcb26b);
+  color: #3a2a18;
+}
+.el-button--primary:active {
+  background: linear-gradient(135deg, #dcc491, #c1954c);
+}
+.el-button--primary.is-disabled {
+  background: #e6dcc8;
+  border-color: transparent;
+  color: #b3a68d;
+}
+.el-button--primary.is-plain {
+  background: #fdf9ee;
+  border-color: var(--gold-border);
+  color: #8a5a24;
+}
+.el-button--primary.is-plain:hover,
+.el-button--primary.is-plain:focus {
+  background: #f8f0dd;
+  border-color: var(--gold-400);
+  color: #6f4a1e;
+}
+/* link/text 型主按钮保持文字形态 */
+.el-button--primary.is-link,
+.el-button--primary.is-text {
+  background: none;
+  border: none;
+}
+
+/* 弹窗 / 抽屉：宣纸底 + 金边 + 楷体标题 */
+.el-dialog {
+  background: #fdf9ee;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-card);
+}
+.el-dialog__title {
+  font-family: var(--font-kai);
+  color: var(--text-title);
+  letter-spacing: 2px;
+}
+.el-drawer {
+  background: #fdf9ee;
+}
+.el-drawer__title {
+  font-family: var(--font-kai);
+  color: var(--text-title);
+  letter-spacing: 2px;
+}
+
+/* 表格：米色表头 + 金色悬停 */
+.el-table {
+  --el-table-header-bg-color: #f3e9d2;
+  --el-table-header-text-color: #3a2a18;
+  --el-table-row-hover-bg-color: #f8f0dd;
+  --el-table-border-color: #e8dcc4;
+  --el-table-bg-color: #fdf9ee;
+  --el-table-tr-bg-color: #fdf9ee;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+/* 输入聚焦：金色内描边 */
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--gold-500) inset !important;
+}
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--gold-500) inset !important;
+}
+
+/* 标签：胶囊形 */
+.el-tag {
+  border-radius: 999px;
+}
+
+/* 页签 */
+.el-tabs__active-bar {
+  background-color: var(--gold-500);
+}
+.el-tabs__item.is-active,
+.el-tabs__item:hover {
+  color: var(--gold-500);
+}
+
+/* 分页 */
+.el-pagination {
+  --el-pagination-button-bg-color: #faf5e8;
+}
+.el-pagination .el-pager li.is-active {
+  color: #3a2a18;
+  background: var(--gold-grad);
+}
+
+/* 消息弹框 / 轻提示 / 下拉菜单 */
+.el-message-box {
+  background: #fdf9ee;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-card);
+}
+.el-message {
+  background: #fdf9ee;
+  border-color: var(--gold-border);
+}
+.el-dropdown-menu {
+  background: #fdf9ee;
+  border-color: #e8dcc4;
+}
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown-menu__item:not(.is-disabled):focus {
+  background-color: #f8f0dd;
+  color: #8a5a24;
+}
+
+/* ==================== 移动端全局兜底适配 ==================== */
+@media (max-width: 768px) {
+  /* 弹窗：几乎全宽，避免固定 px 宽度溢出 */
+  .el-dialog {
+    --el-dialog-width: 92% !important;
+    width: 92% !important;
+    max-width: 92vw;
+    margin: 8vh auto !important;
+  }
+  .el-message-box {
+    width: 88% !important;
+    max-width: 88vw;
+  }
+  /* 抽屉：手机端全宽 */
+  .el-drawer.rtl,
+  .el-drawer.ltr {
+    width: 92% !important;
+    max-width: 92vw;
+  }
+  /* 表格：横向滚动，避免固定列宽撑爆页面 */
+  .el-table {
+    font-size: 13px;
+  }
+  .el-table__body-wrapper,
+  .el-table__header-wrapper {
+    overflow-x: auto;
+  }
+  /* 分页：允许换行，避免按钮溢出 */
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+  }
+  .el-pagination .el-pagination__sizes,
+  .el-pagination .el-pagination__jump,
+  .el-pagination .el-pagination__total {
+    display: none;
+  }
+  /* 分页：内边距减半，紧凑显示 */
+  .el-pagination .el-pager li,
+  .el-pagination button.btn-prev,
+  .el-pagination button.btn-next {
+    padding: 0 2px;
+  }
+  /* 小按钮：保证最小可点击高度 */
+  .el-button--small {
+    min-height: 32px;
+  }
+  /* 文字/链接按钮：扩大最小点击区，方便手指点按 */
+  .el-button--text,
+  .el-button.is-link {
+    padding: 4px 8px;
+  }
+  /* 表单：手机端 label 顶置，避免挤压输入框 */
+  .el-form-item__label {
+    justify-content: flex-start;
+  }
+  /* 大标题缩小，避免 banner 溢出 */
+  .antique-banner .banner-title {
+    font-size: 26px;
+    letter-spacing: 3px;
+  }
+  .antique-section-title {
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+}
+
+/* 卡片容器：全站统一古籍相框卡（象牙底 + 金边 + 内衬线 + 弧形包角 + 立体投影） */
+.el-card {
+  position: relative;
+  background: linear-gradient(165deg, #fffdf7 0%, var(--card) 45%, #f7efdb 100%);
+  border-color: var(--gold-border);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(90, 60, 20, 0.06),
+    0 10px 24px rgba(90, 60, 20, 0.12),
+    0 24px 48px rgba(90, 60, 20, 0.18);
+}
+/* 内衬细线 */
+.el-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(184, 137, 74, 0.28);
+  border-radius: 9px;
+  pointer-events: none;
+}
+/* 四角弧形包角：沿圆角弧度包在角外侧（SVG 四分之一圆弧） */
+.el-card::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 2.5H11Q2.5 2.5 2.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 2.5H11Q19.5 2.5 19.5 11V21' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 top 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M21 19.5H11Q2.5 19.5 2.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") left 0 bottom 0 / 22px 22px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M1 19.5H11Q19.5 19.5 19.5 11V1' fill='none' stroke='%23b8894a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right 0 bottom 0 / 22px 22px;
+  background-repeat: no-repeat;
+}

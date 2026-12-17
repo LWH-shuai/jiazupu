@@ -1,0 +1,71 @@
+// 家族传承平台 - 前端自动部署流水线（含无感更新）
+// 放在前端仓库根目录，Jenkins 任务类型：流水线（Pipeline script from SCM）
+pipeline {
+    agent any
+
+    environment {
+        // 服务器上的部署根目录（docker-compose.yml 所在位置）
+        DEPLOY_DIR = '/opt/family'
+    }
+
+    stages {
+        stage('同步代码到部署目录') {
+            steps {
+                // 把仓库内容同步到 /opt/family/frontend
+                // 排除 node_modules（太大）、www（服务器上的历史版本，绝不能被删）、.env（服务器本地配置）
+                sh '''
+                    rsync -a --delete \
+                        --exclude=".git/" \
+                        --exclude=".idea/" \
+                        --exclude="node_modules/" \
+                        --exclude="dist/" \
+                        --exclude="dist-new/" \
+                        --exclude="www/" \
+                        --exclude=".env" \
+                        "$WORKSPACE/" "$DEPLOY_DIR/frontend/"
+                '''
+            }
+        }
+
+        stage('构建前端产物') {
+            steps {
+                // 用 node 容器构建，npm 走国内镜像
+                sh 'docker run --rm -v "$DEPLOY_DIR/frontend":/src -w /src node:20-alpine sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-audit --no-fund && npm run build -- --outDir dist-new --emptyOutDir"'
+            }
+        }
+
+        stage('原子发布与版本清理') {
+            steps {
+                // 无感更新核心：新版本进 www/v-时间戳 目录，软链接 current 原子切换
+                // nginx root 指向 current，切换瞬间生效，用户无感；保留最近 3 个版本可秒级回滚
+                sh '''
+                    cd "$DEPLOY_DIR/frontend"
+                    mkdir -p www
+                    VER="v-$(date +%s)"
+                    mv dist-new "www/$VER"
+                    printf '%s' "$(date +%s%3N)" > "www/$VER/build-version.json"
+                    ln -sfn "$VER" "www/.current-new"
+                    mv -Tf "www/.current-new" "www/current"
+                    cd www && ls -dt v-* | tail -n +4 | xargs -r rm -rf --
+                '''
+            }
+        }
+
+        stage('刷新前端容器') {
+            steps {
+                // nginx 以挂载方式读取 www/current，软链接已切换，容器通常无需重建
+                // 这一步保证 nginx.conf 等挂载配置变更时也能收敛生效
+                sh 'cd "$DEPLOY_DIR" && docker compose up -d frontend'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ 前端发布完成，在线用户将收到新版提示或自动刷新'
+        }
+        failure {
+            echo '❌ 前端发布失败，旧版本未受影响，请查看上方日志定位错误'
+        }
+    }
+}

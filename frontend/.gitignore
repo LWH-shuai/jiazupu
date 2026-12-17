@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.idea/
+*.iml
+*.log
+.DS_Store
+Thumbs.db

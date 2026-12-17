@@ -1,0 +1,37 @@
+# ===== 构建产物 =====
+backend/target/
+frontend/dist/
+frontend/dist-new/
+frontend/dist.new/
+frontend/dist.old/
+frontend/www/
+*.class
+*.jar
+upload/
+
+# ===== 依赖 =====
+frontend/node_modules/
+
+# ===== IDE / 编辑器 =====
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ===== 环境与凭据（绝不进仓库）=====
+.env
+.env.*
+!.env.example
+**/mysql/init/*.sql
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+.DS_Store
+Thumbs.db
+*.local
+
+# ===== AI 工具目录 =====
+.trae/
+.claude/
+.screenshots/
